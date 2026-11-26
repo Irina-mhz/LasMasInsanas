@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="#CBD5E0">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:background="#FFFFFF">
+
+        <!-- Encabezado: Folio y Badge de Tipo de Consumo -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvFolioOrden"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="#001"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="#1A202C" />
+
+            <TextView
+                android:id="@+id/tvTipoConsumo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PARA LLEVAR"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:background="#DD6B20" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#E2E8F0"
+            android:layout_marginVertical="10dp" />
+
+        <!-- Lista formateada de productos y variaciones -->
+        <TextView
+            android:id="@+id/tvDetalleProductos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2x Malteada Fresa\n   • Leche Almendra\n   * Nota: Sin crema"
+            android:textSize="16sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#2D3748" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMarcarListo"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:text="✓ MARCAR LISTO"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="#2F855A"
+            app:cornerRadius="8dp" />
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

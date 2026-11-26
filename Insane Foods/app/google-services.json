@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "87203816654",
+    "project_id": "food-insane",
+    "storage_bucket": "food-insane.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87203816654:android:740ce69c517a2db5ff1c9f",
+        "android_client_info": {
+          "package_name": "com.example.foodinsane"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJHoQjBZgkODzBJzPGDVl8t-v7XNbA_K0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

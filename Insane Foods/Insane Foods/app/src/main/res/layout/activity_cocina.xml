@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#EDF2F7">
+
+    <!-- Barra Superior -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:background="#1A202C"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/tvHeaderCocina"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="COCINA - ÓRDENES (0)"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnSalirCocina"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Salir"
+            android:textColor="#FC8181" />
+    </LinearLayout>
+
+    <!-- Mensaje cuando no hay pedidos pendientes -->
+    <TextView
+        android:id="@+id/tvSinOrdenes"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:text="No hay órdenes pendientes en cocina.\nEsperando comandas desde Caja..."
+        android:gravity="center"
+        android:textSize="16sp"
+        android:textColor="#718096"
+        android:visibility="gone" />
+
+    <!-- Lista de Comandas en Tiempo Real -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvOrdenesCocina"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="8dp"
+        android:clipToPadding="false" />
+
+</LinearLayout>
