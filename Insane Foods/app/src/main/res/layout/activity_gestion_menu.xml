@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:background="@color/crema_fondo">
+
+    <!-- Encabezado Sartén con espacio seguro -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/sarten_interior"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp">
+
+        <TextView
+            android:id="@+id/btnVolverMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_input_crema"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
+            android:text="← Volver"
+            android:textColor="@color/texto_oscuro"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginEnd="14dp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="serif"
+            android:text="Gestión del Menú"
+            android:textColor="@color/crema_campo"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@color/cafe_titulo" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Tarjeta 1: Nueva Categoría -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_sarten_card"
+                android:padding="18dp"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="+ Nueva Categoría del Menú"
+                    android:textColor="@color/crema_campo"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="10dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etNuevaCategoria"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_input_crema"
+                        android:hint="Ej. Bebidas, Malteadas, Crepas..."
+                        android:textColor="@color/texto_oscuro"
+                        android:textColorHint="#6E6B5F"
+                        android:paddingHorizontal="14dp"
+                        android:layout_marginEnd="10dp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnGuardarCategoria"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_input_crema"
+                        android:paddingHorizontal="18dp"
+                        android:text="Guardar"
+                        android:textAllCaps="false"
+                        android:textStyle="bold"
+                        android:textColor="@color/texto_oscuro" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Tarjeta 2: Nuevo Producto + Constructor de Variaciones -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_sarten_card"
+                android:padding="18dp"
+                android:layout_marginBottom="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="+ Nuevo Producto"
+                    android:textColor="@color/crema_campo"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="12dp" />
+
+                <Spinner
+                    android:id="@+id/spinnerCategoriasMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginBottom="10dp" />
+
+                <EditText
+                    android:id="@+id/etNombreProducto"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:hint="Nombre (ej. Malteada de Chocolate)"
+                    android:textColor="@color/texto_oscuro"
+                    android:textColorHint="#6E6B5F"
+                    android:paddingHorizontal="14dp"
+                    android:layout_marginBottom="10dp" />
+
+                <EditText
+                    android:id="@+id/etPrecioProducto"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:hint="Precio base (ej. 55.00)"
+                    android:inputType="numberDecimal"
+                    android:textColor="@color/texto_oscuro"
+                    android:textColorHint="#6E6B5F"
+                    android:paddingHorizontal="14dp"
+                    android:layout_marginBottom="14dp" />
+
+                <!-- Sección visual de Grupos de Variación -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Variaciones del producto"
+                        android:textColor="#F2D096"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnAgregarGrupoNuevo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_input_crema"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:text="+ Grupo (ej. Tamaño)"
+                        android:textColor="@color/texto_oscuro"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Lista dinámica de grupos y opciones agregadas -->
+                <LinearLayout
+                    android:id="@+id/contenedorGruposNuevos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="12dp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnGuardarProducto"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:text="Agregar Producto al Catálogo"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    android:textColor="@color/texto_oscuro" />
+            </LinearLayout>
+
+            <!-- Catálogo Existente -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="Productos en Catálogo (Toca para Editar / Eliminar)"
+                android:textColor="@color/cafe_titulo"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp" />
+
+            <LinearLayout
+                android:id="@+id/contenedorProductosMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

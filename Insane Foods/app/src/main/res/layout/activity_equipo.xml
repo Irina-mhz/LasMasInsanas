@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:background="@color/crema_fondo">
+
+    <!-- Encabezado Sartén -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/sarten_interior"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/btnVolverEquipo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="←  Volver"
+            android:textColor="@color/crema_campo"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:paddingEnd="16dp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="serif"
+            android:text="Equipo de Trabajo"
+            android:textColor="@color/crema_campo"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@color/cafe_titulo" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Tarjeta Sartén para Nuevo Integrante -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_sarten_card"
+                android:padding="20dp"
+                android:layout_marginBottom="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="+ Añadir Integrante"
+                    android:textColor="@color/crema_campo"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="14dp" />
+
+                <EditText
+                    android:id="@+id/etNombreEmpleado"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:hint="Nombre del empleado"
+                    android:textColor="@color/texto_oscuro"
+                    android:textColorHint="#6E6B5F"
+                    android:paddingHorizontal="14dp"
+                    android:layout_marginBottom="10dp" />
+
+                <EditText
+                    android:id="@+id/etCorreoEmpleado"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:hint="Correo electrónico"
+                    android:inputType="textEmailAddress"
+                    android:textColor="@color/texto_oscuro"
+                    android:textColorHint="#6E6B5F"
+                    android:paddingHorizontal="14dp"
+                    android:layout_marginBottom="10dp" />
+
+                <EditText
+                    android:id="@+id/etPassEmpleado"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:hint="Contraseña (mín. 6 caracteres)"
+                    android:inputType="textPassword"
+                    android:textColor="@color/texto_oscuro"
+                    android:textColorHint="#6E6B5F"
+                    android:paddingHorizontal="14dp"
+                    android:layout_marginBottom="12dp" />
+
+                <RadioGroup
+                    android:id="@+id/rgRolEmpleado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="14dp">
+
+                    <RadioButton
+                        android:id="@+id/rbRolCocinero"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Cocinero"
+                        android:textColor="@color/crema_campo"
+                        android:buttonTint="@color/crema_campo"
+                        android:layout_marginEnd="20dp" />
+
+                    <RadioButton
+                        android:id="@+id/rbRolAdmin"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Admin / Caja"
+                        android:textColor="@color/crema_campo"
+                        android:buttonTint="@color/crema_campo" />
+                </RadioGroup>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnGuardarEmpleado"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_input_crema"
+                    android:text="Registrar Usuario"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    android:textColor="@color/texto_oscuro" />
+            </LinearLayout>
+
+            <!-- Lista de Usuarios Registrados -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="Personal Activo"
+                android:textColor="@color/cafe_titulo"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp" />
+
+            <LinearLayout
+                android:id="@+id/contenedorListaUsuarios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

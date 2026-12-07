@@ -12,7 +12,12 @@
           "package_name": "com.example.foodinsane"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "87203816654-8gapi6508530r21vbe5u7rfc2mo72ai5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBJHoQjBZgkODzBJzPGDVl8t-v7XNbA_K0"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "87203816654-8gapi6508530r21vbe5u7rfc2mo72ai5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

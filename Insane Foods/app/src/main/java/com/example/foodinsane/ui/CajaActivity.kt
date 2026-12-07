@@ -1,16 +1,22 @@
 package com.example.foodinsane.ui
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
+import android.view.Gravity
 import android.view.View
 import android.widget.*
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import com.example.foodinsane.MainActivity
+import com.example.foodinsane.R
 import com.example.foodinsane.databinding.ActivityCajaBinding
 import com.example.foodinsane.kernel.PosKernel
+import com.example.foodinsane.kernel.TicketGenerator
 import com.example.foodinsane.model.*
 import com.example.foodinsane.repository.PosRepository
 import com.google.android.material.chip.Chip
@@ -30,6 +36,7 @@ class CajaActivity : AppCompatActivity() {
     private var categoriaSeleccionadaId: String? = null
 
     private val carrito = mutableListOf<ItemOrden>()
+    private var ordenesHoyLista: List<Orden> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +52,11 @@ class CajaActivity : AppCompatActivity() {
         binding.rvProductosCaja.adapter = adapter
 
         configurarBotones()
+        cargarConfiguracionYDatos()
+    }
+
+    override fun onResume() {
+        super.onResume()
         cargarConfiguracionYDatos()
     }
 
@@ -67,12 +79,18 @@ class CajaActivity : AppCompatActivity() {
                 filtrarProductos()
             }
         }
+        lifecycleScope.launch {
+            repository.escucharOrdenesDelDia(tenantId).collect { ordenes ->
+                ordenesHoyLista = ordenes
+                val pendientes = ordenes.count { it.estado == EstadoOrden.PENDIENTE }
+                binding.btnOrdenesCaja.text = if (pendientes > 0) "Órdenes ($pendientes)" else "Órdenes"
+            }
+        }
     }
 
     private fun aplicarConfiguracionKernel() {
         binding.tvTituloCaja.text = configNegocio.nombreNegocio
         binding.rbLlevar.text = "Para llevar (+$${String.format("%.2f", configNegocio.cargoParaLlevar)})"
-        // Mostrar u ocultar botón de reembolsos según configuración del dueño
         binding.btnReembolsos.visibility = if (configNegocio.habilitarReembolsos) View.VISIBLE else View.GONE
         actualizarTotalesUI()
     }
@@ -80,7 +98,10 @@ class CajaActivity : AppCompatActivity() {
     private fun configurarBotones() {
         binding.rgTipoConsumo.setOnCheckedChangeListener { _, _ -> actualizarTotalesUI() }
 
-        binding.btnVerCarrito.setOnClickListener { mostrarDetalleCarrito() }
+        binding.btnVerCarrito.setOnClickListener {
+            mostrarEditorCarritoIndividual()
+        }
+
         binding.btnCobrar.setOnClickListener {
             if (carrito.isEmpty()) {
                 Toast.makeText(this, "Agrega al menos un producto", Toast.LENGTH_SHORT).show()
@@ -89,10 +110,48 @@ class CajaActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnAdminMenu.setOnClickListener { mostrarMenuGestionCatalogo() }
-        binding.btnEstadisticas.setOnClickListener { mostrarEstadisticasDelDia() }
-        binding.btnReembolsos.setOnClickListener { mostrarDialogoReembolsos() }
         binding.btnAjustesKernel.setOnClickListener { mostrarAjustesKernel() }
+
+        binding.btnUsuarios.setOnClickListener {
+            val intent = Intent(this, EquipoActivity::class.java).apply {
+                putExtra("TENANT_ID", tenantId)
+                putExtra("USER_UID", intent.getStringExtra("USER_UID") ?: "")
+            }
+            startActivity(intent)
+        }
+
+        binding.btnEstadisticas.setOnClickListener {
+            val intent = Intent(this, CorteActivity::class.java).apply {
+                putExtra("TENANT_ID", tenantId)
+            }
+            startActivity(intent)
+        }
+
+        binding.btnAdminMenu.setOnClickListener {
+            val intent = Intent(this, GestionMenuActivity::class.java).apply {
+                putExtra("TENANT_ID", tenantId)
+            }
+            startActivity(intent)
+        }
+
+        binding.btnReembolsos.setOnClickListener {
+            val intent = Intent(this, ReembolsosActivity::class.java).apply {
+                putExtra("TENANT_ID", tenantId)
+            }
+            startActivity(intent)
+        }
+
+        binding.btnSalirCaja.setOnClickListener {
+            repository.cerrarSesion()
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
+        }
+
+        binding.btnOrdenesCaja.setOnClickListener {
+            mostrarMonitorOrdenesDia()
+        }
     }
 
     private fun renderizarChipsCategorias() {
@@ -132,79 +191,107 @@ class CajaActivity : AppCompatActivity() {
         adapter.actualizarLista(filtrados)
     }
 
-    // --- SELECCIÓN DE PRODUCTO Y VARIACIONES ---
+    // --- SELECCIÓN DE PRODUCTO Y VARIACIONES (ESTILO SARTÉN) ---
     private fun manejarSeleccionProducto(producto: Producto) {
         if (producto.gruposVariaciones.isEmpty()) {
             agregarAlCarrito(producto, emptyList(), "")
             return
         }
 
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 24, 48, 12)
-        }
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val gruposRadio = mutableMapOf<GrupoVariacion, RadioGroup>()
+        val gruposCheck = mutableMapOf<GrupoVariacion, List<Pair<CheckBox, OpcionVariacion>>>()
 
-        val seleccionesUnicas = mutableMapOf<Int, RadioGroup>()
-        val seleccionesMultiples = mutableListOf<Pair<CheckBox, OpcionVariacion>>()
-
-        producto.gruposVariaciones.forEachIndexed { index, grupo ->
+        for (grupo in producto.gruposVariaciones) {
             val tvGrupo = TextView(this).apply {
-                text = "${grupo.nombreGrupo}${if (grupo.obligatorio) " *" else ""}"
+                text = grupo.nombreGrupo + if (grupo.obligatorio) " *" else ""
                 textSize = 15f
-                setPadding(0, 16, 0, 8)
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#F2D096"))
+                setPadding(0, 18, 0, 8)
             }
             layout.addView(tvGrupo)
 
             if (!grupo.seleccionMultiple) {
-                val rg = RadioGroup(this)
-                grupo.opciones.forEachIndexed { opIdx, opcion ->
+                val rg = RadioGroup(this).apply {
+                    background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+                    setPadding(24, 16, 24, 16)
+                }
+                grupo.opciones.forEachIndexed { idx, opcion ->
+                    val extra = if (opcion.precioExtra > 0) " (+$${String.format("%.2f", opcion.precioExtra)})" else ""
                     val rb = RadioButton(this).apply {
-                        id = View.generateViewId()
-                        val extra = if (opcion.precioExtra > 0) " (+$${opcion.precioExtra})" else ""
                         text = "${opcion.nombreOpcion}$extra"
-                        tag = opcion
-                        if (opIdx == 0 && grupo.obligatorio) isChecked = true
+                        id = idx + 1000
+                        setTextColor(Color.parseColor("#1C1C1A"))
+                        if (idx == 0) isChecked = true
                     }
                     rg.addView(rb)
                 }
-                seleccionesUnicas[index] = rg
+                gruposRadio[grupo] = rg
                 layout.addView(rg)
             } else {
-                grupo.opciones.forEach { opcion ->
-                    val cb = CheckBox(this).apply {
-                        val extra = if (opcion.precioExtra > 0) " (+$${opcion.precioExtra})" else ""
-                        text = "${opcion.nombreOpcion}$extra"
-                    }
-                    seleccionesMultiples.add(Pair(cb, opcion))
-                    layout.addView(cb)
+                val cajaChecks = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+                    setPadding(24, 16, 24, 16)
                 }
+                val listaCb = mutableListOf<Pair<CheckBox, OpcionVariacion>>()
+                for (opcion in grupo.opciones) {
+                    val extra = if (opcion.precioExtra > 0) " (+$${String.format("%.2f", opcion.precioExtra)})" else ""
+                    val cb = CheckBox(this).apply {
+                        text = "${opcion.nombreOpcion}$extra"
+                        setTextColor(Color.parseColor("#1C1C1A"))
+                    }
+                    listaCb.add(cb to opcion)
+                    cajaChecks.addView(cb)
+                }
+                gruposCheck[grupo] = listaCb
+                layout.addView(cajaChecks)
             }
         }
 
         val etNota = EditText(this).apply {
-            hint = "Nota especial para cocina (opcional)"
+            hint = "Nota especial (ej. Sin hielo, bien cocido)"
+            background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+            setTextColor(Color.parseColor("#1C1C1A"))
+            setHintTextColor(Color.parseColor("#6E6B5F"))
+            setPadding(32, 24, 32, 24)
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.topMargin = 22
+            layoutParams = params
         }
         layout.addView(etNota)
 
-        AlertDialog.Builder(this)
-            .setTitle(producto.nombre)
-            .setView(ScrollView(this).apply { addView(layout) })
-            .setPositiveButton("Agregar") { _, _ ->
-                val elegidas = mutableListOf<OpcionVariacion>()
-                seleccionesUnicas.values.forEach { rg ->
-                    val checkedId = rg.checkedRadioButtonId
-                    if (checkedId != -1) {
-                        val rb = rg.findViewById<RadioButton>(checkedId)
-                        (rb.tag as? OpcionVariacion)?.let { elegidas.add(it) }
+        InsaneDialog.mostrar(
+            context = this,
+            titulo = producto.nombre,
+            subtitulo = "Precio base: $${String.format("%.2f", producto.precioBase)}",
+            contenido = layout,
+            textoConfirmar = "Agregar al Carrito"
+        ) {
+            val seleccionadas = mutableListOf<OpcionVariacion>()
+
+            gruposRadio.forEach { (grupo, rg) ->
+                val checkedId = rg.checkedRadioButtonId
+                if (checkedId != -1) {
+                    val idx = checkedId - 1000
+                    if (idx in grupo.opciones.indices) {
+                        seleccionadas.add(grupo.opciones[idx])
                     }
                 }
-                seleccionesMultiples.forEach { (cb, opcion) ->
-                    if (cb.isChecked) elegidas.add(opcion)
-                }
-                agregarAlCarrito(producto, elegidas, etNota.text.toString().trim())
             }
-            .setNegativeButton("Cancelar", null)
-            .show()
+
+            gruposCheck.forEach { (_, lista) ->
+                lista.forEach { (cb, opcion) ->
+                    if (cb.isChecked) seleccionadas.add(opcion)
+                }
+            }
+
+            agregarAlCarrito(producto, seleccionadas, etNota.text.toString().trim())
+        }
     }
 
     private fun agregarAlCarrito(producto: Producto, variaciones: List<OpcionVariacion>, nota: String) {
@@ -224,77 +311,158 @@ class CajaActivity : AppCompatActivity() {
     private fun actualizarTotalesUI() {
         val tipo = if (binding.rbLlevar.isChecked) TipoConsumo.LLEVAR else TipoConsumo.LOCAL
         val (_, total) = PosKernel.calcularTotalOrden(carrito, tipo, configNegocio)
-        binding.tvResumenCarrito.text = "Orden actual (${carrito.size} art.)"
+        val totalArticulos = carrito.sumOf { it.cantidad }
+        binding.tvResumenCarrito.text = "Orden actual ($totalArticulos art.)"
         binding.btnCobrar.text = "COBRAR $${String.format("%.2f", total)}"
     }
 
-    private fun mostrarDetalleCarrito() {
+    // --- EDITOR INDIVIDUAL DE CARRITO (+1, -1, BORRAR UNO) ---
+    private fun mostrarEditorCarritoIndividual() {
         if (carrito.isEmpty()) {
-            Toast.makeText(this, "La orden está vacía", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "El carrito está vacío", Toast.LENGTH_SHORT).show()
             return
         }
-        val resumen = carrito.mapIndexed { idx, item ->
-            val vars = if (item.variacionesSeleccionadas.isNotEmpty())
-                " (${item.variacionesSeleccionadas.joinToString { it.nombreOpcion }})" else ""
-            "${idx + 1}. ${item.nombreProducto}$vars - $${String.format("%.2f", item.calcularSubtotal())}"
-        }.joinToString("\n")
 
-        AlertDialog.Builder(this)
-            .setTitle("Detalle de Orden")
-            .setMessage(resumen)
-            .setPositiveButton("Cerrar", null)
-            .setNegativeButton("Vaciar Orden") { _, _ ->
-                carrito.clear()
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        var dialogRef: androidx.appcompat.app.AlertDialog? = null
+
+        fun refrescarListaDialogo() {
+            layout.removeAllViews()
+            if (carrito.isEmpty()) {
+                dialogRef?.dismiss()
                 actualizarTotalesUI()
+                return
             }
-            .show()
+
+            carrito.forEachIndexed { index, item ->
+                val fila = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+                    setPadding(28, 20, 20, 20)
+                    val params = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    params.bottomMargin = 14
+                    layoutParams = params
+                }
+
+                val varsTexto = if (item.variacionesSeleccionadas.isNotEmpty()) {
+                    "\n(${item.variacionesSeleccionadas.joinToString { it.nombreOpcion }})"
+                } else ""
+                val notaTexto = if (item.notaEspecial.isNotBlank()) "\nNota: ${item.notaEspecial}" else ""
+
+                val tvNombre = TextView(this).apply {
+                    text = "${item.cantidad}x ${item.nombreProducto}$varsTexto$notaTexto\n$${String.format("%.2f", item.calcularSubtotal())}"
+                    textSize = 13f
+                    setTextColor(Color.parseColor("#1C1C1A"))
+                    setTypeface(null, Typeface.BOLD)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+
+                fun crearMiniBtn(simbolo: String, colorTexto: Int, accion: () -> Unit): TextView {
+                    return TextView(this).apply {
+                        text = simbolo
+                        textSize = 16f
+                        gravity = Gravity.CENTER
+                        setTypeface(null, Typeface.BOLD)
+                        setTextColor(colorTexto)
+                        setPadding(20, 12, 20, 12)
+                        setOnClickListener { accion() }
+                    }
+                }
+
+                val btnMenos = crearMiniBtn("−", Color.parseColor("#593E23")) {
+                    if (item.cantidad > 1) {
+                        carrito[index] = item.copy(cantidad = item.cantidad - 1)
+                    } else {
+                        carrito.removeAt(index)
+                    }
+                    actualizarTotalesUI()
+                    refrescarListaDialogo()
+                }
+
+                val btnMas = crearMiniBtn("+", Color.parseColor("#2E7D32")) {
+                    carrito[index] = item.copy(cantidad = item.cantidad + 1)
+                    actualizarTotalesUI()
+                    refrescarListaDialogo()
+                }
+
+                val btnBorrar = crearMiniBtn("🗑", Color.parseColor("#B91C1C")) {
+                    carrito.removeAt(index)
+                    actualizarTotalesUI()
+                    refrescarListaDialogo()
+                }
+
+                fila.addView(tvNombre)
+                fila.addView(btnMenos)
+                fila.addView(btnMas)
+                fila.addView(btnBorrar)
+                layout.addView(fila)
+            }
+        }
+
+        refrescarListaDialogo()
+        dialogRef = InsaneDialog.mostrar(
+            context = this,
+            titulo = "Editar Carrito",
+            subtitulo = "Ajusta cantidades o quita un artículo individual",
+            contenido = layout,
+            textoConfirmar = "Listo",
+            textoCancelar = null
+        )
     }
 
-    // --- COBRO, ENVÍO A COCINA Y TICKET OPCIONAL ---
+    // --- COBRO Y TICKET ---
     private fun mostrarDialogoCobro() {
         val tipo = if (binding.rbLlevar.isChecked) TipoConsumo.LLEVAR else TipoConsumo.LOCAL
         val (cargoEmpaque, total) = PosKernel.calcularTotalOrden(carrito, tipo, configNegocio)
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 24, 48, 12)
+        val rgMetodo = RadioGroup(this).apply {
+            background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+            setPadding(28, 20, 28, 20)
         }
 
-        val tvTotal = TextView(this).apply {
-            text = "Total a cobrar: $${String.format("%.2f", total)}"
-            textSize = 20f
-            setPadding(0, 0, 0, 16)
-        }
-        layout.addView(tvTotal)
+        val metodos = listOf(
+            MetodoPago.EFECTIVO to "💵 Efectivo",
+            MetodoPago.TARJETA to "💳 Tarjeta",
+            MetodoPago.TRANSFERENCIA to "📲 Transferencia"
+        )
 
-        val rgPago = RadioGroup(this)
-        val rbEfectivo = RadioButton(this).apply { text = "Efectivo"; isChecked = true }
-        val rbTarjeta = RadioButton(this).apply { text = "Tarjeta" }
-        val rbTransferencia = RadioButton(this).apply { text = "Transferencia" }
-        rgPago.addView(rbEfectivo)
-        rgPago.addView(rbTarjeta)
-        rgPago.addView(rbTransferencia)
-        layout.addView(rgPago)
+        metodos.forEachIndexed { idx, (_, etiqueta) ->
+            val rb = RadioButton(this).apply {
+                text = etiqueta
+                id = idx + 2000
+                textSize = 15f
+                setTextColor(Color.parseColor("#1C1C1A"))
+                if (idx == 0) isChecked = true
+            }
+            rgMetodo.addView(rb)
+        }
 
         val cbTicket = CheckBox(this).apply {
-            text = "Generar ticket para el cliente (sin factura)"
-            isChecked = false
+            text = "Generar recibo digital al finalizar"
+            isChecked = true
+            setTextColor(Color.parseColor("#F2F0E2"))
+            setPadding(8, 20, 8, 4)
         }
+
+        layout.addView(rgMetodo)
         layout.addView(cbTicket)
 
-        AlertDialog.Builder(this)
-            .setTitle("Registrar Pago")
-            .setView(layout)
-            .setPositiveButton("Confirmar y Enviar a Cocina") { _, _ ->
-                val metodo = when {
-                    rbTarjeta.isChecked -> MetodoPago.TARJETA
-                    rbTransferencia.isChecked -> MetodoPago.TRANSFERENCIA
-                    else -> MetodoPago.EFECTIVO
-                }
-                procesarOrden(tipo, cargoEmpaque, total, metodo, cbTicket.isChecked)
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        InsaneDialog.mostrar(
+            context = this,
+            titulo = "Confirmar Cobro",
+            subtitulo = "Total a cobrar: $${String.format("%.2f", total)} (${tipo.name})",
+            contenido = layout,
+            textoConfirmar = "Cobrar y Enviar a Cocina"
+        ) {
+            val idxSel = rgMetodo.checkedRadioButtonId - 2000
+            val metodoSeleccionado = metodos.getOrNull(idxSel)?.first ?: MetodoPago.EFECTIVO
+            procesarOrden(tipo, cargoEmpaque, total, metodoSeleccionado, cbTicket.isChecked)
+        }
     }
 
     private fun procesarOrden(
@@ -336,25 +504,35 @@ class CajaActivity : AppCompatActivity() {
 
     private fun mostrarVistaPreviaTicket(orden: Orden) {
         val textoTicket = PosKernel.generarTextoTicket(orden, configNegocio)
-        AlertDialog.Builder(this)
-            .setTitle("Recibo de Compra #${String.format("%03d", orden.folioDia)}")
-            .setMessage(textoTicket)
-            .setPositiveButton("Enviar Imagen") { _, _ ->
-                compartirArchivoTicket(orden, esPdf = false)
-            }
-            .setNeutralButton("Enviar PDF") { _, _ ->
-                compartirArchivoTicket(orden, esPdf = true)
-            }
-            .setNegativeButton("Cerrar", null)
-            .show()
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val tvRecibo = TextView(this).apply {
+            text = textoTicket
+            textSize = 13f
+            typeface = Typeface.MONOSPACE
+            setTextColor(Color.parseColor("#1C1C1A"))
+            background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+            setPadding(28, 24, 28, 24)
+        }
+        layout.addView(tvRecibo)
+
+        InsaneDialog.mostrar(
+            context = this,
+            titulo = "Recibo #${String.format("%03d", orden.folioDia)}",
+            contenido = layout,
+            textoConfirmar = "Compartir PDF",
+            textoCancelar = "Cerrar"
+        ) {
+            compartirArchivoTicket(orden, esPdf = true)
+        }
     }
 
     private fun compartirArchivoTicket(orden: Orden, esPdf: Boolean) {
         try {
             val uri = if (esPdf) {
-                com.example.foodinsane.kernel.TicketGenerator.generarPdfUri(this, orden, configNegocio)
+                TicketGenerator.generarPdfUri(this, orden, configNegocio)
             } else {
-                com.example.foodinsane.kernel.TicketGenerator.generarImagenUri(this, orden, configNegocio)
+                TicketGenerator.generarImagenUri(this, orden, configNegocio)
             }
             val mime = if (esPdf) "application/pdf" else "image/png"
 
@@ -369,320 +547,146 @@ class CajaActivity : AppCompatActivity() {
         }
     }
 
-    // --- GESTIÓN DE CATÁLOGO (CATEGORÍAS, PRODUCTOS Y VARIACIONES) ---
-    private fun mostrarMenuGestionCatalogo() {
-        val opciones = arrayOf("Agregar Categoría", "Agregar Producto (con Variaciones)", "Editar / Agotar Producto")
-        AlertDialog.Builder(this)
-            .setTitle("Gestión del Menú")
-            .setItems(opciones) { _, which ->
-                when (which) {
-                    0 -> dialogoNuevaCategoria()
-                    1 -> dialogoNuevoProducto()
-                    2 -> dialogoEditarProducto()
-                }
-            }
-            .show()
-    }
-
-    private fun dialogoNuevaCategoria() {
-        val etNombre = EditText(this).apply { hint = "Nombre (ej. Malteadas, Tortas, Crepas)" }
-        AlertDialog.Builder(this)
-            .setTitle("Nueva Categoría")
-            .setView(etNombre)
-            .setPositiveButton("Guardar") { _, _ ->
-                val nombre = etNombre.text.toString().trim()
-                if (nombre.isNotEmpty()) {
-                    lifecycleScope.launch {
-                        repository.guardarCategoria(Categoria(tenantId = tenantId, nombre = nombre))
-                        Toast.makeText(this@CajaActivity, "Categoría agregada", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
-    }
-
-    private fun dialogoNuevoProducto(productoEditar: Producto? = null) {
-        if (todasCategorias.isEmpty()) {
-            Toast.makeText(this, "Primero crea al menos una categoría", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val layoutPrincipal = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 24, 48, 12)
-        }
-
-        val spCategoria = Spinner(this)
-        val nombresCats = todasCategorias.map { it.nombre }
-        spCategoria.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, nombresCats)
-        productoEditar?.let { prod ->
-            val idx = todasCategorias.indexOfFirst { it.id == prod.categoriaId }
-            if (idx >= 0) spCategoria.setSelection(idx)
-        }
-
-        val etNombre = EditText(this).apply {
-            hint = "Nombre del producto (ej. Malteada Especial)"
-            setText(productoEditar?.nombre ?: "")
-        }
-        val etPrecio = EditText(this).apply {
-            hint = "Precio base (ej. 65.00)"
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(productoEditar?.precioBase?.toString() ?: "")
-        }
-
-        val cbDisponible = CheckBox(this).apply {
-            text = "Producto disponible a la venta"
-            isChecked = productoEditar?.disponible ?: true
-        }
-
-        layoutPrincipal.addView(spCategoria)
-        layoutPrincipal.addView(etNombre)
-        layoutPrincipal.addView(etPrecio)
-        layoutPrincipal.addView(cbDisponible)
-
-        // Contenedor dinámico para múltiples grupos de variaciones
-        val tvTituloVar = TextView(this).apply {
-            text = "Grupos de Variaciones:"
-            textSize = 15f
-            setPadding(0, 20, 0, 8)
-        }
-        layoutPrincipal.addView(tvTituloVar)
-
-        val contenedorGrupos = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        layoutPrincipal.addView(contenedorGrupos)
-
-        // Lista de referencias a los bloques visuales de cada grupo
-        data class GrupoFormView(
-            val vistaRaiz: View,
-            val etNombreGrupo: EditText,
-            val etOpciones: EditText,
-            val cbMultiple: CheckBox,
-            val cbObligatorio: CheckBox
-        )
-        val formulariosGrupos = mutableListOf<GrupoFormView>()
-
-        fun agregarFilaGrupo(grupoExistente: GrupoVariacion? = null) {
-            val cardGrupo = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(24, 16, 24, 16)
-                setBackgroundColor(android.graphics.Color.parseColor("#EDF2F7"))
-                val params = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(0, 0, 0, 16) }
-                layoutParams = params
-            }
-
-            val etNomGrupo = EditText(this).apply {
-                hint = "Nombre del grupo (ej. Tipo de leche, Toppings)"
-                setText(grupoExistente?.nombreGrupo ?: "")
-            }
-            val etOps = EditText(this).apply {
-                hint = "Opciones Nombre:Extra (ej. Entera:0, Almendra:15)"
-                val prev = grupoExistente?.opciones
-                    ?.joinToString(", ") { "${it.nombreOpcion}:${it.precioExtra}" } ?: ""
-                setText(prev)
-            }
-            val cbMult = CheckBox(this).apply {
-                text = "Permitir elegir varias opciones (ej. Toppings)"
-                isChecked = grupoExistente?.seleccionMultiple ?: false
-            }
-            val cbOblig = CheckBox(this).apply {
-                text = "Selección obligatoria"
-                isChecked = grupoExistente?.obligatorio ?: true
-            }
-            val btnQuitar = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
-                text = "Eliminar este grupo"
-                setTextColor(android.graphics.Color.parseColor("#E53E3E"))
-            }
-
-            cardGrupo.addView(etNomGrupo)
-            cardGrupo.addView(etOps)
-            cardGrupo.addView(cbMult)
-            cardGrupo.addView(cbOblig)
-            cardGrupo.addView(btnQuitar)
-
-            val formRef = GrupoFormView(cardGrupo, etNomGrupo, etOps, cbMult, cbOblig)
-            formulariosGrupos.add(formRef)
-            contenedorGrupos.addView(cardGrupo)
-
-            btnQuitar.setOnClickListener {
-                contenedorGrupos.removeView(cardGrupo)
-                formulariosGrupos.remove(formRef)
-            }
-        }
-
-        // Precargar grupos existentes si estamos editando un producto
-        productoEditar?.gruposVariaciones?.forEach { agregarFilaGrupo(it) }
-
-        val btnAgregarGrupo = Button(this).apply {
-            text = "+ Agregar Grupo de Variación"
-            setOnClickListener { agregarFilaGrupo() }
-        }
-        layoutPrincipal.addView(btnAgregarGrupo)
-
-        AlertDialog.Builder(this)
-            .setTitle(if (productoEditar == null) "Nuevo Producto" else "Modificar Producto")
-            .setView(ScrollView(this).apply { addView(layoutPrincipal) })
-            .setPositiveButton("Guardar") { _, _ ->
-                val nombre = etNombre.text.toString().trim()
-                val precio = etPrecio.text.toString().toDoubleOrNull() ?: 0.0
-                val catId = todasCategorias[spCategoria.selectedItemPosition].id
-
-                val gruposFinales = formulariosGrupos.mapNotNull { form ->
-                    val nomG = form.etNombreGrupo.text.toString().trim()
-                    val rawOps = form.etOpciones.text.toString().trim()
-                    if (nomG.isEmpty() || rawOps.isEmpty()) return@mapNotNull null
-
-                    val opcionesList = rawOps.split(",").mapNotNull { token ->
-                        val partes = token.trim().split(":")
-                        val nomOp = partes.getOrNull(0)?.trim() ?: ""
-                        val extra = partes.getOrNull(1)?.trim()?.toDoubleOrNull() ?: 0.0
-                        if (nomOp.isNotEmpty()) OpcionVariacion(nomOp, extra) else null
-                    }
-                    if (opcionesList.isEmpty()) null
-                    else GrupoVariacion(
-                        nombreGrupo = nomG,
-                        obligatorio = form.cbObligatorio.isChecked,
-                        seleccionMultiple = form.cbMultiple.isChecked,
-                        opciones = opcionesList
-                    )
-                }
-
-                if (nombre.isNotEmpty()) {
-                    lifecycleScope.launch {
-                        val prodFinal = Producto(
-                            id = productoEditar?.id ?: "",
-                            tenantId = tenantId,
-                            categoriaId = catId,
-                            nombre = nombre,
-                            precioBase = precio,
-                            disponible = cbDisponible.isChecked,
-                            gruposVariaciones = gruposFinales
-                        )
-                        repository.guardarProducto(prodFinal)
-                        Toast.makeText(this@CajaActivity, "Producto guardado", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
-    }
-
-    private fun dialogoEditarProducto() {
-        if (todosProductos.isEmpty()) return
-        val nombres = todosProductos.map { "${it.nombre} ($${it.precioBase}) ${if (!it.disponible) "[AGOTADO]" else ""}" }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("Selecciona producto a modificar")
-            .setItems(nombres) { _, which ->
-                dialogoNuevoProducto(todosProductos[which])
-            }
-            .show()
-    }
-
-    // --- ESTADÍSTICAS DEL DÍA ---
-    private fun mostrarEstadisticasDelDia() {
-        lifecycleScope.launch {
-            val ordenesHoy = repository.obtenerOrdenesDelDia(tenantId)
-            val stats = PosKernel.calcularEstadisticas(ordenesHoy, todosProductos)
-
-            val sb = StringBuilder()
-            sb.appendLine("Fecha: ${PosKernel.obtenerFechaHoy()}")
-            sb.appendLine("VENTAS NETAS: $${String.format("%.2f", stats.totalVendido)}")
-            sb.appendLine(" • Efectivo: $${String.format("%.2f", stats.totalEfectivo)}")
-            sb.appendLine(" • Tarjeta: $${String.format("%.2f", stats.totalTarjeta)}")
-            sb.appendLine(" • Transferencia: $${String.format("%.2f", stats.totalTransferencia)}")
-            if (configNegocio.habilitarReembolsos) {
-                sb.appendLine(" • Reembolsos: -$${String.format("%.2f", stats.totalReembolsado)}")
-            }
-            sb.appendLine("\n🏆 MÁS VENDIDOS:")
-            stats.masVendidos.forEach { sb.appendLine(" • ${it.first}: ${it.second} uds") }
-
-            sb.appendLine("\n📉 MENOS VENDIDOS:")
-            stats.menosVendidos.forEach { sb.appendLine(" • ${it.first}: ${it.second} uds") }
-
-            AlertDialog.Builder(this@CajaActivity)
-                .setTitle("Corte y Estadísticas del Día")
-                .setMessage(sb.toString())
-                .setPositiveButton("Cerrar", null)
-                .show()
-        }
-    }
-
-    // --- REEMBOLSOS (CONDICIONAL AL KERNEL) ---
-    private fun mostrarDialogoReembolsos() {
-        lifecycleScope.launch {
-            val ordenesValidas = repository.obtenerOrdenesDelDia(tenantId)
-                .filter { it.estado != EstadoOrden.REEMBOLSADO }
-                .sortedByDescending { it.folioDia }
-
-            if (ordenesValidas.isEmpty()) {
-                Toast.makeText(this@CajaActivity, "No hay órdenes elegibles hoy", Toast.LENGTH_SHORT).show()
-                return@launch
-            }
-
-            val etiquetas = ordenesValidas.map {
-                "Folio #${String.format("%03d", it.folioDia)} - $${String.format("%.2f", it.total)} (${it.metodoPago.name})"
-            }.toTypedArray()
-
-            AlertDialog.Builder(this@CajaActivity)
-                .setTitle("Reembolsar Orden")
-                .setItems(etiquetas) { _, which ->
-                    val ordenSeleccionada = ordenesValidas[which]
-                    lifecycleScope.launch {
-                        repository.actualizarEstadoOrden(ordenSeleccionada.id, EstadoOrden.REEMBOLSADO)
-                        Toast.makeText(this@CajaActivity, "Orden #${ordenSeleccionada.folioDia} reembolsada", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                .setNegativeButton("Cancelar", null)
-                .show()
-        }
-    }
-
-    // --- CONFIGURACIÓN DEL KERNEL POR NEGOCIO ---
+    // --- AJUSTES DEL NEGOCIO ---
     private fun mostrarAjustesKernel() {
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 24, 48, 12)
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val tvLabel = TextView(this).apply {
+            text = "Cargo por empaque Para Llevar ($):"
+            textSize = 14f
+            setTextColor(Color.parseColor("#F2D096"))
+            setPadding(0, 0, 0, 10)
         }
-        val etNombreNeg = EditText(this).apply {
-            hint = "Nombre del negocio"
-            setText(configNegocio.nombreNegocio)
-        }
-        val etCargoLlevar = EditText(this).apply {
-            hint = "Costo para llevar (ej. 10.0)"
+
+        val etCargo = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             setText(configNegocio.cargoParaLlevar.toString())
+            background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+            setTextColor(Color.parseColor("#1C1C1A"))
+            setPadding(32, 24, 32, 24)
         }
-        val swReembolsos = Switch(this).apply {
-            text = "Habilitar módulo de reembolsos"
+
+        val cbReembolsos = CheckBox(this).apply {
+            text = "Permitir módulo de reembolsos en Caja"
             isChecked = configNegocio.habilitarReembolsos
+            setTextColor(Color.parseColor("#F2F0E2"))
+            setPadding(8, 22, 8, 8)
         }
 
-        layout.addView(etNombreNeg)
-        layout.addView(etCargoLlevar)
-        layout.addView(swReembolsos)
+        layout.addView(tvLabel)
+        layout.addView(etCargo)
+        layout.addView(cbReembolsos)
 
-        AlertDialog.Builder(this)
-            .setTitle("Configuración del Negocio")
-            .setView(layout)
-            .setPositiveButton("Guardar") { _, _ ->
-                val nuevaConfig = configNegocio.copy(
-                    nombreNegocio = etNombreNeg.text.toString().trim().ifEmpty { configNegocio.nombreNegocio },
-                    cargoParaLlevar = etCargoLlevar.text.toString().toDoubleOrNull() ?: 10.0,
-                    habilitarReembolsos = swReembolsos.isChecked
-                )
-                lifecycleScope.launch {
-                    repository.actualizarConfigNegocio(nuevaConfig)
-                    configNegocio = nuevaConfig
-                    aplicarConfiguracionKernel()
-                    Toast.makeText(this@CajaActivity, "Configuración actualizada", Toast.LENGTH_SHORT).show()
-                }
+        InsaneDialog.mostrar(
+            context = this,
+            titulo = "Ajustes del Negocio",
+            contenido = layout,
+            textoConfirmar = "Guardar"
+        ) {
+            val nuevoCargo = etCargo.text.toString().toDoubleOrNull() ?: configNegocio.cargoParaLlevar
+            val nuevaConfig = configNegocio.copy(
+                cargoParaLlevar = nuevoCargo,
+                habilitarReembolsos = cbReembolsos.isChecked
+            )
+            lifecycleScope.launch {
+                repository.actualizarConfigNegocio(nuevaConfig)
+                configNegocio = nuevaConfig
+                aplicarConfiguracionKernel()
+                Toast.makeText(this@CajaActivity, "Configuración guardada", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        }
+    }
+    private fun mostrarMonitorOrdenesDia() {
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val formatoHora = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+
+        if (ordenesHoyLista.isEmpty()) {
+            val tvVacio = TextView(this).apply {
+                text = "Aún no se han registrado órdenes hoy."
+                textSize = 14f
+                setTextColor(Color.parseColor("#CFCBC0"))
+            }
+            layout.addView(tvVacio)
+        } else {
+            for (orden in ordenesHoyLista) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = ContextCompat.getDrawable(this@CajaActivity, R.drawable.bg_input_crema)
+                    setPadding(28, 22, 28, 22)
+                    val params = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    params.bottomMargin = 16
+                    layoutParams = params
+                }
+
+                val header = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+
+                val horaTexto = formatoHora.format(java.util.Date(orden.timestamp))
+                val tvFolio = TextView(this).apply {
+                    text = "#${String.format("%03d", orden.folioDia)} • $horaTexto • $${String.format("%.2f", orden.total)}"
+                    textSize = 14f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.parseColor("#1C1C1A"))
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+
+                val (estadoTexto, estadoColor) = when (orden.estado) {
+                    EstadoOrden.PENDIENTE -> "PENDIENTE" to Color.parseColor("#B45309")
+                    EstadoOrden.LISTO -> "ENTREGADA" to Color.parseColor("#2E7D32")
+                    EstadoOrden.REEMBOLSADO -> "REEMBOLSADA" to Color.parseColor("#B91C1C")
+                }
+
+                val tvEstado = TextView(this).apply {
+                    text = estadoTexto
+                    textSize = 12f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(estadoColor)
+                }
+
+                header.addView(tvFolio)
+                header.addView(tvEstado)
+
+                val detalleItems = orden.items.joinToString("\n") { item ->
+                    val vars = if (item.variacionesSeleccionadas.isNotEmpty()) {
+                        " (${item.variacionesSeleccionadas.joinToString { it.nombreOpcion }})"
+                    } else ""
+                    "• ${item.cantidad}x ${item.nombreProducto}$vars"
+                }
+
+                val tvItems = TextView(this).apply {
+                    text = "${orden.tipoConsumo.name} • ${orden.metodoPago.name}\n$detalleItems"
+                    textSize = 13f
+                    setTextColor(Color.parseColor("#593E23"))
+                    setPadding(0, 10, 0, 6)
+                }
+
+                card.addView(header)
+                card.addView(tvItems)
+
+                // Al tocar la tarjeta, permite ver/compartir recibo o marcar como entregada desde Caja
+                card.setOnClickListener {
+                    mostrarVistaPreviaTicket(orden)
+                }
+
+                layout.addView(card)
+            }
+        }
+
+        val pendientesCount = ordenesHoyLista.count { it.estado == EstadoOrden.PENDIENTE }
+        val entregadasCount = ordenesHoyLista.count { it.estado == EstadoOrden.LISTO }
+
+        InsaneDialog.mostrar(
+            context = this,
+            titulo = "Órdenes de Hoy (${ordenesHoyLista.size})",
+            subtitulo = " $pendientesCount pendientes  •   $entregadasCount entregadas",
+            contenido = layout,
+            textoConfirmar = "Cerrar",
+            textoCancelar = null
+        )
     }
 }

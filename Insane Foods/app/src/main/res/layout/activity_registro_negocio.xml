@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/crema_fondo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nuevo Negocio"
+            android:fontFamily="serif"
+            android:textStyle="bold"
+            android:textSize="34sp"
+            android:textColor="@color/cafe_titulo"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Configura tu cuenta de Administrador / Caja"
+            android:textSize="14sp"
+            android:textColor="@color/texto_muted"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="18dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:background="@drawable/bg_sarten_card"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="28dp">
+
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:src="@drawable/ic_usuario_crema"
+                android:contentDescription="Nuevo administrador"
+                android:layout_marginBottom="18dp" />
+
+            <EditText
+                android:id="@+id/etNombreNegocio"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_input_crema"
+                android:hint="Nombre del negocio (ej. Insane Food)"
+                android:textColor="@color/texto_oscuro"
+                android:textColorHint="#6E6B5F"
+                android:inputType="textCapWords"
+                android:paddingHorizontal="16dp"
+                android:textSize="15sp"
+                android:layout_marginBottom="12dp" />
+
+            <EditText
+                android:id="@+id/etNombreAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_input_crema"
+                android:hint="Tu nombre completo"
+                android:textColor="@color/texto_oscuro"
+                android:textColorHint="#6E6B5F"
+                android:inputType="textPersonName"
+                android:paddingHorizontal="16dp"
+                android:textSize="15sp"
+                android:layout_marginBottom="12dp" />
+
+            <EditText
+                android:id="@+id/etCorreoRegistro"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_input_crema"
+                android:hint="Correo electrónico"
+                android:textColor="@color/texto_oscuro"
+                android:textColorHint="#6E6B5F"
+                android:inputType="textEmailAddress"
+                android:paddingHorizontal="16dp"
+                android:textSize="15sp"
+                android:layout_marginBottom="12dp" />
+
+            <EditText
+                android:id="@+id/etPasswordRegistro"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_input_crema"
+                android:hint="Contraseña (mínimo 6 caracteres)"
+                android:textColor="@color/texto_oscuro"
+                android:textColorHint="#6E6B5F"
+                android:inputType="textPassword"
+                android:paddingHorizontal="16dp"
+                android:textSize="15sp"
+                android:layout_marginBottom="22dp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnRegistrarNegocio"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_input_crema"
+                android:text="Crear negocio y entrar"
+                android:textAllCaps="false"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:textColor="@color/texto_oscuro" />
+
+            <ProgressBar
+                android:id="@+id/progressRegistro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminateTint="@color/crema_campo"
+                android:visibility="gone"
+                android:layout_marginTop="14dp" />
+
+            <!-- Flecha de regreso igual que en tu mockup -->
+            <TextView
+                android:id="@+id/btnVolverLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="←  Ya tengo cuenta, volver"
+                android:textColor="@color/crema_campo"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:paddingTop="20dp"
+                android:paddingBottom="4dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

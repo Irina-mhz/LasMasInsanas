@@ -1,74 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:background="#F7FAFC">
+    android:background="@color/crema_fondo">
 
-    <!-- Barra Superior -->
+    <!-- Barra superior compacta estilo sartén oscuro -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:background="@color/sarten_interior"
+        android:orientation="vertical"
         android:paddingHorizontal="12dp"
-        android:paddingVertical="10dp"
-        android:background="#1A202C"
-        android:gravity="center_vertical">
+        android:paddingVertical="6dp">
 
-        <TextView
-            android:id="@+id/tvTituloCaja"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="CAJA POS"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btnAdminMenu"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="+ Menú"
-            android:textColor="#90CDF4" />
+            <TextView
+                android:id="@+id/tvTituloCaja"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="serif"
+                android:text="Insane Food"
+                android:textColor="@color/crema_campo"
+                android:textSize="17sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnEstadisticas"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Corte"
-            android:textColor="#68D391" />
+            <TextView
+                android:id="@+id/btnAjustesKernel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="⚙"
+                android:textColor="@color/crema_campo"
+                android:textSize="16sp" />
 
-        <Button
-            android:id="@+id/btnReembolsos"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Reembolso"
-            android:textColor="#FBD38D" />
+            <TextView
+                android:id="@+id/btnSalirCaja"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input_crema"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:text="Salir"
+                android:textColor="@color/texto_oscuro"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-        <Button
-            android:id="@+id/btnAjustesKernel"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
+        <HorizontalScrollView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="⚙"
-            android:textColor="#FFFFFF"
-            android:minWidth="40dp" />
+            android:layout_marginTop="4dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnAdminMenu"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="+ Menú"
+                    android:textColor="#F2D096"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnUsuarios"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Equipo"
+                    android:textColor="#E2E8F0"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnEstadisticas"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Corte"
+                    android:textColor="#B7E4C7"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnReembolsos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Reembolso"
+                    android:textColor="#F8AD9D"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/btnOrdenesCaja"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Órdenes"
+                    android:textColor="#FDE68A"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </HorizontalScrollView>
     </LinearLayout>
 
-    <!-- Filtro de Categorías -->
+    <!-- Línea divisoria café -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@color/cafe_titulo" />
+
+    <!-- Filtros de Categorías -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none"
+        android:background="@color/crema_campo"
+        android:paddingHorizontal="12dp"
         android:paddingVertical="6dp"
-        android:paddingHorizontal="8dp"
-        android:background="#EDF2F7">
+        android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupCategorias"
@@ -77,90 +146,141 @@
             app:singleSelection="true" />
     </HorizontalScrollView>
 
-    <!-- Catálogo de Productos -->
+    <!-- Selector Aquí / Para llevar -->
+    <RadioGroup
+        android:id="@+id/rgTipoConsumo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/crema_campo"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="6dp">
+
+        <RadioButton
+            android:id="@+id/rbLocal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Comer aquí"
+            android:textColor="@color/texto_oscuro"
+            android:layout_marginEnd="16dp" />
+
+        <RadioButton
+            android:id="@+id/rbLlevar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Para llevar"
+            android:textColor="@color/texto_oscuro" />
+    </RadioGroup>
+
+    <!-- Mensaje cuando no hay productos -->
     <TextView
         android:id="@+id/tvSinProductos"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:text="Aún no hay productos.\nToca '+ Menú' arriba para agregar categorías y productos."
+        android:fontFamily="serif"
         android:gravity="center"
-        android:textColor="#718096"
+        android:text="No hay productos en esta categoría\nUsa '+ Menú' para agregar"
+        android:textColor="@color/cafe_titulo"
+        android:textSize="16sp"
         android:visibility="gone" />
 
+    <!-- Catálogo de Productos -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvProductosCaja"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:padding="6dp" />
+        android:clipToPadding="false"
+        android:padding="10dp" />
 
-    <!-- Panel Inferior: Resumen de Orden Actual y Cobro -->
+    <!-- Panel Inferior de Carrito y Cobro (estilo sartén) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/sarten_interior"
+        android:elevation="10dp"
         android:orientation="vertical"
-        android:padding="12dp"
-        android:background="#FFFFFF"
-        android:elevation="8dp">
+        android:padding="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvResumenCarrito"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Orden vacía (0 artículos)"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#2D3748" />
+                android:fontFamily="serif"
+                android:text="Orden Actual"
+                android:textColor="@color/crema_campo"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-            <Button
+            <TextView
                 android:id="@+id/btnVerCarrito"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ver / Limpiar" />
+                android:padding="4dp"
+                android:text="Ver / Editar carrito"
+                android:textColor="#F2D096"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:layout_marginEnd="12dp" />
+
+            <TextView
+                android:id="@+id/btnLimpiarCarrito"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="4dp"
+                android:text="Limpiar"
+                android:textColor="#F8AD9D"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Toggle Comer en Local vs Para Llevar (+$10) -->
-        <RadioGroup
-            android:id="@+id/rgTipoConsumo"
+        <TextView
+            android:id="@+id/tvResumenCarrito"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginVertical="4dp">
+            android:layout_marginVertical="6dp"
+            android:maxLines="4"
+            android:text="Carrito vacío — toca un producto"
+            android:textColor="#CFCBC0"
+            android:textSize="13sp" />
 
-            <RadioButton
-                android:id="@+id/rbLocal"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Comer en local ($0)"
-                android:checked="true" />
-
-            <RadioButton
-                android:id="@+id/rbLlevar"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Para llevar (+$10.00)" />
-        </RadioGroup>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCobrar"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:text="COBRAR $0.00"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:backgroundTint="#2F855A"
-            app:cornerRadius="10dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
+            <TextView
+                android:id="@+id/tvTotalOrden"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Total: $0.00"
+                android:textColor="@color/crema_campo"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnCobrar"
+                android:layout_width="wrap_content"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_input_crema"
+                android:paddingHorizontal="26dp"
+                android:text="Cobrar"
+                android:textAllCaps="false"
+                android:textColor="@color/texto_oscuro"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
+
 </LinearLayout>

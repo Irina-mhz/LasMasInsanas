@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="crema_fondo">#F5F5EB</color>
+    <color name="crema_campo">#F2F0E2</color>
+    <color name="cafe_titulo">#593E23</color>
+    <color name="sarten_interior">#232321</color>
+    <color name="sarten_borde">#3B3B38</color>
+    <color name="texto_oscuro">#1C1C1A</color>
+    <color name="texto_muted">#8A8678</color>
 </resources>

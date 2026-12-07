@@ -1,56 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:background="#EDF2F7">
+    android:background="@color/crema_fondo">
 
-    <!-- Barra Superior -->
+    <!-- Encabezado KDS estilo sartén oscuro -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/sarten_interior"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp"
-        android:background="#1A202C"
-        android:gravity="center_vertical">
+        android:padding="16dp">
 
-        <TextView
-            android:id="@+id/tvHeaderCocina"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="COCINA - ÓRDENES (0)"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
 
-        <Button
+            <TextView
+                android:id="@+id/tvHeaderCocina"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="Cocina — Insane Food"
+                android:textColor="@color/crema_campo"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvContadorPendientes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="0 órdenes pendientes"
+                android:textColor="#F2D096"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSalirCocina"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_input_crema"
+            android:paddingHorizontal="16dp"
             android:text="Salir"
-            android:textColor="#FC8181" />
+            android:textAllCaps="false"
+            android:textColor="@color/texto_oscuro"
+            android:textSize="14sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Mensaje cuando no hay pedidos pendientes -->
+    <!-- Línea divisoria café -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@color/cafe_titulo" />
+
+    <!-- Estado vacío -->
     <TextView
         android:id="@+id/tvSinOrdenes"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="No hay órdenes pendientes en cocina.\nEsperando comandas desde Caja..."
+        android:fontFamily="serif"
         android:gravity="center"
-        android:textSize="16sp"
-        android:textColor="#718096"
+        android:text="Sin órdenes pendientes\n¡Todo al día en cocina!"
+        android:textColor="@color/cafe_titulo"
+        android:textSize="18sp"
+        android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- Lista de Comandas en Tiempo Real -->
+    <!-- Tablero de Comandas en Tiempo Real -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvOrdenesCocina"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="8dp"
-        android:clipToPadding="false" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="12dp" />
 
 </LinearLayout>

@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.foodinsane.databinding.ItemOrdenCocinaBinding
+import com.example.foodinsane.model.EstadoOrden
 import com.example.foodinsane.model.Orden
 import com.example.foodinsane.model.TipoConsumo
 
@@ -54,6 +55,19 @@ class CocinaAdapter(
                 }
             }
             tvDetalleProductos.text = detalle.toString().trimEnd()
+
+            val esListo = orden.estado == EstadoOrden.LISTO
+            if (esListo) {
+                root.alpha = 0.72f
+                btnMarcarListo.text = "LISTA"
+                btnMarcarListo.setBackgroundColor(Color.parseColor("#2E7D32"))
+                btnMarcarListo.setTextColor(Color.parseColor("#F2F0E2"))
+            } else {
+                root.alpha = 1.0f
+                btnMarcarListo.text = "MARCAR COMO LISTO"
+                btnMarcarListo.setBackgroundColor(Color.parseColor("#F2F0E2"))
+                btnMarcarListo.setTextColor(Color.parseColor("#1C1C1A"))
+            }
 
             btnMarcarListo.setOnClickListener {
                 onMarcarListo(orden)

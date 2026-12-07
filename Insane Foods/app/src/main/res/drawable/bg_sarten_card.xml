@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sarten_borde" />
+            <corners android:radius="36dp" />
+        </shape>
+    </item>
+    <item
+        android:top="8dp"
+        android:bottom="8dp"
+        android:left="8dp"
+        android:right="8dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sarten_interior" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+</layer-list>

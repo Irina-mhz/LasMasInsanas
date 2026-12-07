@@ -21,6 +21,9 @@
             android:name=".ui.CajaActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.RegistroNegocioActivity"
+            android:exported="false" />
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
@@ -38,6 +41,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <activity android:name=".ui.EquipoActivity" android:exported="false" />
+        <activity android:name=".ui.CorteActivity" android:exported="false" />
+        <activity android:name=".ui.GestionMenuActivity" android:exported="false" />
+        <activity android:name=".ui.ReembolsosActivity" android:exported="false" />
     </application>
 
 </manifest>
